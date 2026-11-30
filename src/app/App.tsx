@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { DailyFeedbackPage } from '../pages/DailyFeedbackPage';
 import { WeeklyFeedbackPage } from '../pages/WeeklyFeedbackPage';
 import { WeeklyPage } from '../pages/WeeklyPage';
+import { plannerWeekStart } from '../lib/planner-time';
 
 const screens = [
   { path: '#weekly', title: '시간 기록', Page: WeeklyPage },
   { path: '#daily-feedback', title: '데일리 피드백', Page: DailyFeedbackPage },
   { path: '#weekly-feedback', title: '주간 피드백', Page: WeeklyFeedbackPage },
-];
+] as const;
 
 function currentScreen() {
   return screens.find((screen) => screen.path === window.location.hash) ?? screens[0];
@@ -15,7 +16,7 @@ function currentScreen() {
 
 export function App() {
   const [screen, setScreen] = useState(currentScreen);
-  const { Page } = screen;
+  const [weekStart, setWeekStart] = useState(() => plannerWeekStart(Date.now()));
 
   useEffect(() => {
     const syncScreen = () => setScreen(currentScreen());
@@ -47,10 +48,16 @@ export function App() {
         </nav>
       </aside>
       <main className="min-w-0 p-6">
-        <header className="mb-4 border-b border-divider pb-4">
-          <h1 className="text-page-title font-semibold">{screen.title}</h1>
-        </header>
-        <Page />
+        {screen.path === '#weekly' ? (
+          <WeeklyPage weekStart={weekStart} onWeekChange={setWeekStart} />
+        ) : (
+          <>
+            <header className="mb-4 border-b border-divider pb-4">
+              <h1 className="text-page-title font-semibold">{screen.title}</h1>
+            </header>
+            <screen.Page />
+          </>
+        )}
       </main>
     </div>
   );

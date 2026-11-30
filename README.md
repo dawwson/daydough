@@ -25,5 +25,5 @@ npm ci
 | 브라우저 테스트 | `npm run test:e2e` | `http://127.0.0.1:5174` |
 
 - `npm start`는 타입 검사와 빌드를 실행한 뒤 고정 주소에서 앱을 제공한다. 브라우저에서 위 주소를 열고 종료할 때는 터미널에서 Ctrl+C를 누른다.
-- 별도 검증 명령 · `npm run typecheck`, `npm run build`. Chromium이 없다면 처음 한 번 `npx playwright install chromium`을 실행한다.
+- 별도 검증 명령 · `npm run typecheck`, `npm run build`, `npm test`(핵심 규칙·저장). Chromium이 없다면 처음 한 번 `npx playwright install chromium`을 실행한다.
 - [실행 환경 분리](docs/ARCHITECTURE.md#실행-환경) · [로컬 데이터 접근 조건](docs/DATA_MODEL.md#저장과-복원) · [검증 전략](docs/TESTING.md).
