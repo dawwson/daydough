@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react';
+import type { CategoryId } from '../../../lib/categories';
 import { formatSeoul } from '../../../lib/planner-time';
 import type { summarizeWeek } from '../aggregation';
 
 type Props = {
+  renderGoal: (id: CategoryId, name: string, actual: number) => ReactNode;
   summary: ReturnType<typeof summarizeWeek>;
   calculatedAt: number;
   onRefresh: () => void;
 };
 
-export function WeeklySummary({ summary, calculatedAt, onRefresh }: Props) {
+export function WeeklySummary({ renderGoal, summary, calculatedAt, onRefresh }: Props) {
   return (
     <section className="mt-6" aria-labelledby="weekly-summary">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -18,9 +21,9 @@ export function WeeklySummary({ summary, calculatedAt, onRefresh }: Props) {
         </div>
       </div>
       <table className="weekly-summary">
-        <colgroup><col className="weekly-axis" /><col span={7} /></colgroup>
+        <colgroup><col className="weekly-summary-label" /><col className="weekly-target" /><col span={7} /></colgroup>
         <thead>
-          <tr><th scope="col">카테고리</th>{Array.from('월화수목금토일', (day) => <th key={day} scope="col">{day}</th>)}</tr>
+          <tr><th scope="col">카테고리</th><th scope="col">목표 시간</th>{Array.from('월화수목금토일', (day) => <th key={day} scope="col">{day}</th>)}</tr>
         </thead>
         <tbody>
           {summary.rows.map(({ id, name, hours, total }) => (
@@ -31,6 +34,7 @@ export function WeeklySummary({ summary, calculatedAt, onRefresh }: Props) {
                   {total}시간 · {Number((total / 168 * 100).toFixed(1))}%
                 </span>
               </th>
+              <td>{renderGoal(id, name, total)}</td>
               {hours.map((hour, day) => <td key={day}>{hour ? hour + '시간' : '—'}</td>)}
             </tr>
           ))}

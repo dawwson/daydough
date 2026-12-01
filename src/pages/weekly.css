@@ -13,8 +13,9 @@
 }
 
 .weekly-sheet {
-  --hour-label: 104px;
-  min-width: 640px;
+  --hour-label: 208px;
+  --target-width: 104px;
+  min-width: 740px;
 }
 
 .weekly-grid {
@@ -73,8 +74,12 @@
   @apply w-full table-fixed border-collapse text-xs tabular-nums;
 }
 
-.weekly-summary .weekly-axis {
-  width: var(--hour-label);
+.weekly-summary-label {
+  width: calc(var(--hour-label) - var(--target-width));
+}
+
+.weekly-target {
+  width: var(--target-width);
 }
 
 .weekly-summary th,

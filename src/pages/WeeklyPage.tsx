@@ -1,38 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { summarizeWeek } from '../features/time-tracking/aggregation';
 import { TimeBlockDialog } from '../features/time-tracking/components/TimeBlockDialog';
 import { WeeklySummary } from '../features/time-tracking/components/WeeklySummary';
 import { WeeklyTimeline } from '../features/time-tracking/components/WeeklyTimeline';
 import { useTimeBlocks } from '../features/time-tracking/queries';
 import type { TimeBlock } from '../features/time-tracking/rules';
-import { DAY, formatSeoul, hourCutoff, plannerDayStart, plannerWeekStart, shiftPlannerDays } from '../lib/planner-time';
+import { formatSeoul, hourCutoff, plannerDayStart, plannerWeekStart, shiftPlannerDays } from '../lib/planner-time';
+import { WeekHeader, type WeekProps } from '../components/WeekHeader';
+import { useCalculationTime } from '../features/time-tracking/use-calculation-time';
+import { useReflection } from '../features/feedback/queries';
+import { useCategoryGoals } from '../features/goals/queries';
+import { WeeklyGoalFields } from '../features/goals/WeeklyGoalFields';
+import { GoalHoursField } from '../features/goals/GoalHoursField';
+import { attainment } from '../features/goals/rules';
 import './weekly.css';
 
 type Editor = { start: number; trigger: HTMLElement; block?: TimeBlock };
-type Props = { weekStart: number; onWeekChange: (weekStart: number) => void };
-
-export function WeeklyPage({ weekStart, onWeekChange }: Props) {
-  const [calculatedAt, setCalculatedAt] = useState(Date.now);
+export function WeeklyPage({ weekStart, onWeekChange }: WeekProps) {
+  const [calculatedAt, refresh] = useCalculationTime(weekStart);
   const [editor, setEditor] = useState<Editor>();
   const query = useTimeBlocks(weekStart);
-  const refresh = () => setCalculatedAt(Date.now());
-
-  useEffect(() => {
-    function onVisible() {
-      if (!document.hidden) setCalculatedAt(Date.now());
-    }
-    window.addEventListener('focus', onVisible);
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.removeEventListener('focus', onVisible);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
-
-  function moveWeek(start: number) {
-    onWeekChange(start);
-    refresh();
-  }
+  const week = formatSeoul(weekStart, 'yyyy-MM-dd');
+  const previous = useReflection(formatSeoul(shiftPlannerDays(weekStart, -7), 'yyyy-MM-dd'));
+  const targets = useCategoryGoals(week);
 
   function closeEditor() {
     const trigger = editor?.trigger;
@@ -43,24 +33,24 @@ export function WeeklyPage({ weekStart, onWeekChange }: Props) {
   }
 
   const now = Date.now();
-  const range = formatSeoul(weekStart, 'yyyy.MM.dd') + '–' + formatSeoul(weekStart + 6 * DAY, 'MM.dd');
   const blocks = query.data;
 
   return (
     <>
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-divider pb-4">
-        <h1 className="text-page-title font-semibold">시간 기록</h1>
-        <div className="flex flex-wrap items-center gap-2 tabular-nums">
-          <button type="button" className="weekly-button" aria-label="이전 주" onClick={() => moveWeek(shiftPlannerDays(weekStart, -7))}>‹</button>
-          <span aria-live="polite">{range}</span>
-          <button type="button" className="weekly-button" aria-label="다음 주" onClick={() => moveWeek(shiftPlannerDays(weekStart, 7))}>›</button>
-          <button type="button" className="weekly-button" onClick={() => moveWeek(plannerWeekStart(Date.now()))}>오늘</button>
-          <button type="button" id="add-time-block" className="weekly-button weekly-primary" disabled={!blocks}
-            onClick={(event) => setEditor({ start: plannerWeekStart(now) === weekStart ? hourCutoff(now) : weekStart, trigger: event.currentTarget })}>
-            + 기록
-          </button>
-        </div>
-      </header>
+      <WeekHeader title="시간 기록" weekStart={weekStart} onWeekChange={(next) => {
+        if (next === weekStart) refresh();
+        else onWeekChange(next);
+      }}>
+        <button type="button" id="add-time-block" className="weekly-button weekly-primary" disabled={!blocks}
+          onClick={(event) => setEditor({ start: plannerWeekStart(now) === weekStart ? hourCutoff(now) : weekStart, trigger: event.currentTarget })}>
+          + 기록
+        </button>
+      </WeekHeader>
+      <WeeklyGoalFields week={week} previousApplication={previous.data?.nextApplication} loadingPrevious={previous.isPending} />
+      {previous.isError && <p role="alert" className="mb-3 text-red-700">지난주 적용점을 불러오지 못했습니다.{' '}
+        <button type="button" className="underline" onClick={() => void previous.refetch()}>다시 시도</button></p>}
+      {targets.isError && <p role="alert" className="mb-3 text-red-700">목표 시간을 불러오지 못했습니다.{' '}
+        <button type="button" className="underline" onClick={() => void targets.refetch()}>다시 시도</button></p>}
       {query.isPending && <p role="status" className="text-secondary">시간 기록을 불러오는 중입니다.</p>}
       {query.isError && (
         <div role="alert" className="mb-4 flex items-center gap-2 text-red-700">
@@ -74,7 +64,14 @@ export function WeeklyPage({ weekStart, onWeekChange }: Props) {
             <WeeklyTimeline weekStart={weekStart} today={plannerDayStart(calculatedAt)} blocks={blocks}
               onAdd={(start, trigger) => setEditor({ start, trigger })}
               onEdit={(block, trigger) => setEditor({ start: block.start, block, trigger })} />
-            <WeeklySummary summary={summarizeWeek(blocks, weekStart, calculatedAt)} calculatedAt={calculatedAt} onRefresh={refresh} />
+            <WeeklySummary summary={summarizeWeek(blocks, weekStart, calculatedAt)} calculatedAt={calculatedAt}
+              onRefresh={refresh} renderGoal={(id, name, actual) => {
+                const goal = targets.data?.find((row) => row.categoryId === id)?.hours;
+                return <>
+                  {targets.data && <GoalHoursField key={week + id} week={week} categoryId={id} name={name} hours={goal} />}
+                  <span className="block text-xs text-secondary">달성률 {attainment(actual, goal)}</span>
+                </>;
+              }} />
           </div>
         </div>
       )}
