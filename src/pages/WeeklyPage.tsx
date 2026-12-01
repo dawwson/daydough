@@ -5,7 +5,7 @@ import { WeeklySummary } from '../features/time-tracking/components/WeeklySummar
 import { WeeklyTimeline } from '../features/time-tracking/components/WeeklyTimeline';
 import { useTimeBlocks } from '../features/time-tracking/queries';
 import type { TimeBlock } from '../features/time-tracking/rules';
-import { formatSeoul, hourCutoff, plannerDayStart, plannerWeekStart, shiftPlannerDays } from '../lib/planner-time';
+import { DAY, formatSeoul, hourCutoff, plannerDayStart, plannerWeekStart, shiftPlannerDays } from '../lib/planner-time';
 import { WeekHeader, type WeekProps } from '../components/WeekHeader';
 import { useCalculationTime } from '../features/time-tracking/use-calculation-time';
 import { useReflection } from '../features/feedback/queries';
@@ -13,6 +13,8 @@ import { useCategoryGoals } from '../features/goals/queries';
 import { WeeklyGoalFields } from '../features/goals/WeeklyGoalFields';
 import { GoalHoursField } from '../features/goals/GoalHoursField';
 import { attainment } from '../features/goals/rules';
+import { TodoRow } from '../features/todos/TodoRow';
+import { RoutineRow } from '../features/routines/RoutineRow';
 import './weekly.css';
 
 type Editor = { start: number; trigger: HTMLElement; block?: TimeBlock };
@@ -34,6 +36,10 @@ export function WeeklyPage({ weekStart, onWeekChange }: WeekProps) {
 
   const now = Date.now();
   const blocks = query.data;
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const day = weekStart + index * DAY;
+    return { date: formatSeoul(day, 'yyyy-MM-dd'), label: formatSeoul(day, 'M월 d일') };
+  });
 
   return (
     <>
@@ -62,6 +68,7 @@ export function WeeklyPage({ weekStart, onWeekChange }: WeekProps) {
         <div className="max-h-[calc(100dvh-8rem)] overflow-auto max-md:max-h-[70dvh]">
           <div className="weekly-sheet">
             <WeeklyTimeline weekStart={weekStart} today={plannerDayStart(calculatedAt)} blocks={blocks}
+              planningRows={<><RoutineRow days={days} /><TodoRow days={days} /></>}
               onAdd={(start, trigger) => setEditor({ start, trigger })}
               onEdit={(block, trigger) => setEditor({ start: block.start, block, trigger })} />
             <WeeklySummary summary={summarizeWeek(blocks, weekStart, calculatedAt)} calculatedAt={calculatedAt}

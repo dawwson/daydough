@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { categories } from '../../../lib/categories';
 import { DAY, formatSeoul, HOUR } from '../../../lib/planner-time';
 import type { TimeBlock } from '../rules';
@@ -6,11 +7,12 @@ type Props = {
   weekStart: number;
   today: number;
   blocks: TimeBlock[];
+  planningRows: ReactNode;
   onAdd: (start: number, trigger: HTMLElement) => void;
   onEdit: (block: TimeBlock, trigger: HTMLElement) => void;
 };
 
-export function WeeklyTimeline({ weekStart, today, blocks, onAdd, onEdit }: Props) {
+export function WeeklyTimeline({ weekStart, today, blocks, planningRows, onAdd, onEdit }: Props) {
   const days = Array.from({ length: 7 }, (_, day) => weekStart + day * DAY);
 
   return (
@@ -23,9 +25,10 @@ export function WeeklyTimeline({ weekStart, today, blocks, onAdd, onEdit }: Prop
           {day === today && <span className="sr-only"> 오늘</span>}
         </div>
       ))}
+      {planningRows}
       {Array.from({ length: 24 }, (_, hour) => {
         const label = formatSeoul(weekStart + hour * HOUR, 'HH:mm');
-        return <div key={hour} className="weekly-time-label weekly-axis" style={{ gridRow: hour + 2 }}>
+        return <div key={hour} className="weekly-time-label weekly-axis" style={{ gridRow: hour + 4 }}>
           {label}{hour >= 20 && <span className="ml-1">+1일</span>}
         </div>;
       })}
@@ -40,7 +43,7 @@ export function WeeklyTimeline({ weekStart, today, blocks, onAdd, onEdit }: Prop
               return covered ? null : (
                 <button key={start} type="button" className="weekly-slot"
                   aria-label={formatSeoul(start, 'M월 d일 HH:mm') + ' 기록 추가'}
-                  style={{ gridColumn: column + 2, gridRow: hour + 2 }}
+                  style={{ gridColumn: column + 2, gridRow: hour + 4 }}
                   onClick={(event) => onAdd(start, event.currentTarget)}
                 />
               );
@@ -51,7 +54,7 @@ export function WeeklyTimeline({ weekStart, today, blocks, onAdd, onEdit }: Prop
               const category = categories.find(({ id }) => id === block.categoryId);
               return (
                 <button key={block.id} type="button" className="weekly-block" data-category={block.categoryId}
-                  style={{ gridColumn: column + 2, gridRow: (start - day) / HOUR + 2 + ' / span ' + (end - start) / HOUR }}
+                  style={{ gridColumn: column + 2, gridRow: (start - day) / HOUR + 4 + ' / span ' + (end - start) / HOUR }}
                   title={block.title}
                   aria-label={block.title + ' · ' + category?.name + ' · ' + formatSeoul(start, 'M월 d일 HH:mm')}
                   onClick={(event) => onEdit(block, event.currentTarget)}>

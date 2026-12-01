@@ -21,7 +21,7 @@
 .weekly-grid {
   display: grid;
   grid-template-columns: var(--hour-label) repeat(7, minmax(0, 1fr));
-  grid-template-rows: 34px repeat(24, 24px);
+  grid-template-rows: 34px minmax(30px, auto) minmax(30px, auto) repeat(24, 24px);
   border-block-start: 1px solid var(--color-divider);
 }
 
@@ -99,3 +99,10 @@
   @apply mr-1 inline-block size-2 rounded-xs;
   background: var(--category-mark);
 }
+
+.weekly-check-cell {
+  @apply grid min-w-0 content-start gap-1 border-r border-b border-divider px-2 py-1 text-xs;
+}
+
+.weekly-routines { grid-row: 2; }
+.weekly-todos { grid-row: 3; }
