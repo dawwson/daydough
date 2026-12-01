@@ -68,6 +68,7 @@
 [data-category='physical'] { --category-fill: #fae1b7; --category-mark: #b66f15; }
 [data-category='social'] { --category-fill: #cfe9fb; --category-mark: #347fac; }
 [data-category='sleep'] { --category-fill: #dad9f9; --category-mark: #6764ba; }
+[data-category='other'] { --category-fill: #e8eaed; --category-mark: #687586; }
 [data-category='waste'] { --category-fill: #fad6d1; --category-mark: #be6056; }
 
 .weekly-summary {
