@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export function useCalculationTime(weekStart: number) {
+export function useCalculationTime(weekStart: number, restoreGeneration: number) {
   const [calculatedAt, setCalculatedAt] = useState(Date.now);
   const refresh = () => setCalculatedAt(Date.now());
 
@@ -16,6 +16,6 @@ export function useCalculationTime(weekStart: number) {
     };
   }, []);
 
-  useEffect(() => { setCalculatedAt(Date.now()); }, [weekStart]);
+  useEffect(() => { setCalculatedAt(Date.now()); }, [weekStart, restoreGeneration]);
   return [calculatedAt, refresh] as const;
 }

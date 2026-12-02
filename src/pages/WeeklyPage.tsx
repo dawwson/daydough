@@ -18,8 +18,8 @@ import { RoutineRow } from '../features/routines/RoutineRow';
 import './weekly.css';
 
 type Editor = { start: number; trigger: HTMLElement; block?: TimeBlock };
-export function WeeklyPage({ weekStart, onWeekChange }: WeekProps) {
-  const [calculatedAt, refresh] = useCalculationTime(weekStart);
+export function WeeklyPage({ weekStart, onWeekChange, restoreGeneration }: WeekProps & { restoreGeneration: number }) {
+  const [calculatedAt, refresh] = useCalculationTime(weekStart, restoreGeneration);
   const [editor, setEditor] = useState<Editor>();
   const query = useTimeBlocks(weekStart);
   const week = formatSeoul(weekStart, 'yyyy-MM-dd');

@@ -17,9 +17,9 @@ const reflectionFields = [
   ['nextApplication', '다음 주에 적용할 것'],
 ] as const;
 
-export function WeeklyFeedbackPage({ weekStart, onWeekChange }: WeekProps) {
+export function WeeklyFeedbackPage({ weekStart, onWeekChange, restoreGeneration }: WeekProps & { restoreGeneration: number }) {
   const week = formatSeoul(weekStart, 'yyyy-MM-dd');
-  const [calculatedAt, refresh] = useCalculationTime(weekStart);
+  const [calculatedAt, refresh] = useCalculationTime(weekStart, restoreGeneration);
   const blocks = useTimeBlocks(weekStart);
   const goal = useWeeklyGoal(week);
   const targets = useCategoryGoals(week);

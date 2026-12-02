@@ -1,3 +1,4 @@
+import { BackupDialog } from '../features/backup/BackupDialog';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { DailyFeedbackPage } from '../pages/DailyFeedbackPage';
 import { WeeklyFeedbackPage } from '../pages/WeeklyFeedbackPage';
@@ -20,6 +21,7 @@ export function App() {
   const [screen, setScreen] = useState(currentScreen);
   const [weekStart, setWeekStart] = useState(() => plannerWeekStart(Date.now()));
 
+  const [restoreGeneration, setRestoreGeneration] = useState(0);
   const [drafts] = useState(() => new DraftSaves());
   const [blocked, setBlocked] = useState<(() => void)>();
   const navigating = useRef(false);
@@ -90,6 +92,10 @@ export function App() {
               </a>
             ))}
           </nav>
+          <BackupDialog drafts={drafts} onRestored={() => {
+            setBlocked(undefined);
+            setRestoreGeneration((generation) => generation + 1);
+          }} />
         </aside>
         <main className="min-w-0 p-6">
           {blocked && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-divider p-3">
@@ -102,11 +108,11 @@ export function App() {
             }}>초안을 폐기하고 이동</button>
           </div>}
           {screen.path === '#weekly' ? (
-            <WeeklyPage weekStart={weekStart} onWeekChange={changeWeek} />
+            <WeeklyPage restoreGeneration={restoreGeneration} weekStart={weekStart} onWeekChange={changeWeek} />
           ) : screen.path === '#daily-feedback' ? (
             <DailyFeedbackPage weekStart={weekStart} onWeekChange={changeWeek} navigate={navigate} />
           ) : (
-            <WeeklyFeedbackPage weekStart={weekStart} onWeekChange={changeWeek} />
+            <WeeklyFeedbackPage restoreGeneration={restoreGeneration} weekStart={weekStart} onWeekChange={changeWeek} />
           )}
         </main>
       </div>

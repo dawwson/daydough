@@ -11,6 +11,7 @@ type Entry = {
 };
 
 export class DraftSaves {
+  private paused = false;
   private entries = new Map<string, Entry>();
   private queues = new Map<string, Promise<boolean>>();
   private listeners = new Set<() => void>();
@@ -29,6 +30,7 @@ export class DraftSaves {
   }
 
   change(key: string, record: string, value: string, commit: Commit, mode: 'auto' | 'compose' | 'manual') {
+    if (this.paused) return;
     clearTimeout(this.get(key)?.timer);
     const entry: Entry = { record, value, commit, status: mode === 'compose' ? 'waiting' : 'pending' };
     if (mode === 'auto') entry.timer = setTimeout(() => { void this.flush(key); }, 500);
@@ -36,6 +38,7 @@ export class DraftSaves {
   }
 
   flush(key: string): Promise<boolean> {
+    if (this.paused) return Promise.resolve(false);
     const entry = this.get(key);
     if (!entry || entry.status === 'saved') return Promise.resolve(true);
     if (entry.status === 'waiting') return Promise.resolve(false);
@@ -71,6 +74,16 @@ export class DraftSaves {
       const outcomes = await Promise.all(pending.map(([key]) => this.flush(key)));
       if (!outcomes.every(Boolean)) return false;
     }
+  }
+
+  async pause() {
+    this.paused = true;
+    for (const entry of this.entries.values()) clearTimeout(entry.timer);
+    await Promise.all(this.queues.values());
+  }
+
+  resume() {
+    this.paused = false;
   }
 
   discard(key: string) {
