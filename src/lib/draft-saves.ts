@@ -18,7 +18,9 @@ export class DraftSaves {
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
+    return () => {
+      this.listeners.delete(listener);
+    };
   };
 
   get = (key: string) => this.entries.get(key);
@@ -33,7 +35,10 @@ export class DraftSaves {
     if (this.paused) return;
     clearTimeout(this.get(key)?.timer);
     const entry: Entry = { record, value, commit, status: mode === 'compose' ? 'waiting' : 'pending' };
-    if (mode === 'auto') entry.timer = setTimeout(() => { void this.flush(key); }, 500);
+    if (mode === 'auto')
+      entry.timer = setTimeout(() => {
+        void this.flush(key);
+      }, 500);
     this.publish(key, entry);
   }
 
@@ -53,7 +58,11 @@ export class DraftSaves {
         return true;
       } catch (error) {
         if (this.get(key) === saving) {
-          this.publish(key, { ...entry, status: 'error', error: error instanceof Error ? error.message : '저장하지 못했습니다.' });
+          this.publish(key, {
+            ...entry,
+            status: 'error',
+            error: error instanceof Error ? error.message : '저장하지 못했습니다.',
+          });
         }
         return false;
       }

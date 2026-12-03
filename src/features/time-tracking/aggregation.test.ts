@@ -6,7 +6,11 @@ import { validateBlock, type TimeBlock } from './rules';
 const at = (dateTime: string) => Date.parse(dateTime + ':00+09:00');
 const monday = at('2026-11-30T04:00');
 const study = (start: number, end: number): TimeBlock => ({
-  id: 'study-fixture', title: '개발 공부', categoryId: 'study', start, end,
+  id: 'study-fixture',
+  title: '개발 공부',
+  categoryId: 'study',
+  start,
+  end,
 });
 
 test('서울 시간 월요일 04시에 주차가 바뀌고 그 전은 일요일에 속한다', () => {

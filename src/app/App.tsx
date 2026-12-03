@@ -23,22 +23,30 @@ export function App() {
 
   const [restoreGeneration, setRestoreGeneration] = useState(0);
   const [drafts] = useState(() => new DraftSaves());
-  const [blocked, setBlocked] = useState<(() => void)>();
+  const [blocked, setBlocked] = useState<() => void>();
   const navigating = useRef(false);
 
-  const navigate = useCallback((action: () => void) => {
-    if (navigating.current) return;
-    navigating.current = true;
-    void drafts.flushAll().then((saved) => {
-      if (saved) {
-        drafts.discardAll();
-        setBlocked(undefined);
-        action();
-      } else {
-        setBlocked(() => action);
-      }
-    }).finally(() => { navigating.current = false; });
-  }, [drafts]);
+  const navigate = useCallback(
+    (action: () => void) => {
+      if (navigating.current) return;
+      navigating.current = true;
+      void drafts
+        .flushAll()
+        .then((saved) => {
+          if (saved) {
+            drafts.discardAll();
+            setBlocked(undefined);
+            action();
+          } else {
+            setBlocked(() => action);
+          }
+        })
+        .finally(() => {
+          navigating.current = false;
+        });
+    },
+    [drafts],
+  );
 
   useEffect(() => {
     const syncScreen = () => {
@@ -76,7 +84,11 @@ export function App() {
     <DraftContext.Provider value={drafts}>
       <div className="grid min-h-dvh grid-cols-[var(--sidebar-width)_minmax(0,1fr)] max-md:grid-cols-1">
         <aside className="border-r border-divider bg-panel px-3 py-6 max-md:border-r-0 max-md:border-b">
-          <a className="mx-3 mb-6 block text-base font-semibold" href="#weekly" onClick={(event) => follow(event, screens[0])}>
+          <a
+            className="mx-3 mb-6 block text-base font-semibold"
+            href="#weekly"
+            onClick={(event) => follow(event, screens[0])}
+          >
             daydough
           </a>
           <nav aria-label="화면 메뉴" className="grid gap-1 max-md:flex max-md:flex-wrap">
@@ -92,27 +104,51 @@ export function App() {
               </a>
             ))}
           </nav>
-          <BackupDialog drafts={drafts} onRestored={() => {
-            setBlocked(undefined);
-            setRestoreGeneration((generation) => generation + 1);
-          }} />
+          <BackupDialog
+            drafts={drafts}
+            onRestored={() => {
+              setBlocked(undefined);
+              setRestoreGeneration((generation) => generation + 1);
+            }}
+          />
         </aside>
         <main className="min-w-0 p-6">
-          {blocked && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-divider p-3">
-            <p>저장을 완료하지 못했습니다. 입력한 내용은 그대로 남아 있습니다.</p>
-            <button type="button" className="weekly-button" onClick={() => navigate(blocked)}>다시 저장하고 이동</button>
-            <button type="button" className="weekly-button" onClick={() => {
-              drafts.discardAll();
-              setBlocked(undefined);
-              blocked();
-            }}>초안을 폐기하고 이동</button>
-          </div>}
+          {blocked && (
+            <div
+              role="alert"
+              className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-divider p-3"
+            >
+              <p>저장을 완료하지 못했습니다. 입력한 내용은 그대로 남아 있습니다.</p>
+              <button type="button" className="weekly-button" onClick={() => navigate(blocked)}>
+                다시 저장하고 이동
+              </button>
+              <button
+                type="button"
+                className="weekly-button"
+                onClick={() => {
+                  drafts.discardAll();
+                  setBlocked(undefined);
+                  blocked();
+                }}
+              >
+                초안을 폐기하고 이동
+              </button>
+            </div>
+          )}
           {screen.path === '#weekly' ? (
-            <WeeklyPage restoreGeneration={restoreGeneration} weekStart={weekStart} onWeekChange={changeWeek} />
+            <WeeklyPage
+              restoreGeneration={restoreGeneration}
+              weekStart={weekStart}
+              onWeekChange={changeWeek}
+            />
           ) : screen.path === '#daily-feedback' ? (
             <DailyFeedbackPage weekStart={weekStart} onWeekChange={changeWeek} navigate={navigate} />
           ) : (
-            <WeeklyFeedbackPage restoreGeneration={restoreGeneration} weekStart={weekStart} onWeekChange={changeWeek} />
+            <WeeklyFeedbackPage
+              restoreGeneration={restoreGeneration}
+              weekStart={weekStart}
+              onWeekChange={changeWeek}
+            />
           )}
         </main>
       </div>

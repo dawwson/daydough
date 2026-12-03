@@ -8,8 +8,13 @@ import { readEvaluations, readReflection, writeEvaluation, writeReflection } fro
 let name: string;
 let database: DaydoughDatabase;
 
-beforeEach(() => { name = crypto.randomUUID(); database = new DaydoughDatabase(name); });
-afterEach(async () => { await database.delete(); });
+beforeEach(() => {
+  name = crypto.randomUUID();
+  database = new DaydoughDatabase(name);
+});
+afterEach(async () => {
+  await database.delete();
+});
 
 test('버전 1에서 갱신해도 기존 시간 블록을 그대로 읽을 수 있다', async () => {
   const old = new Dexie(name);
@@ -29,11 +34,18 @@ test('같은 주의 회고와 수면 평가는 독립적이며 같은 기록의 
   await writeEvaluation(week, 'sleep', { satisfaction: '상' }, database);
   await writeReflection(week, { result: '이번 주 결과' }, database);
   expect(await readReflection(week, database)).toEqual({
-    week, nextApplication: '다음 주 계획', result: '이번 주 결과',
+    week,
+    nextApplication: '다음 주 계획',
+    result: '이번 주 결과',
   });
-  expect(await readEvaluations(week, database)).toEqual([{
-    week, categoryId: 'sleep', cause: '수면 기록', satisfaction: '상',
-  }]);
+  expect(await readEvaluations(week, database)).toEqual([
+    {
+      week,
+      categoryId: 'sleep',
+      cause: '수면 기록',
+      satisfaction: '상',
+    },
+  ]);
 });
 
 test('목표 0을 저장하고 셀을 비우면 미설정으로 돌리며 소수는 거부한다', async () => {

@@ -11,13 +11,20 @@ import { refreshBackupViews, restoreBackup } from './restore';
 const id = '12345678-1234-4234-8234-123456789abc';
 let database: DaydoughDatabase;
 
-beforeEach(() => { database = new DaydoughDatabase(crypto.randomUUID()); });
-afterEach(async () => { await database.delete(); });
+beforeEach(() => {
+  database = new DaydoughDatabase(crypto.randomUUID());
+});
+afterEach(async () => {
+  await database.delete();
+});
 
 async function fixture() {
   await database.timeBlocks.add({
-    id, title: '점심', categoryId: 'other',
-    start: parseSeoulHour('2026-11-30T12:00'), end: parseSeoulHour('2026-11-30T13:00'),
+    id,
+    title: '점심',
+    categoryId: 'other',
+    start: parseSeoulHour('2026-11-30T12:00'),
+    end: parseSeoulHour('2026-11-30T13:00'),
   });
   await database.categoryEvaluations.add({ week: '2026-11-30', categoryId: 'other', satisfaction: '중' });
   await database.todos.add({ id, date: '2026-11-30', name: '이전 할 일', completed: false });
@@ -41,9 +48,14 @@ describe('JSON 백업과 복원', () => {
       expect(() => parseBackup(JSON.stringify(backup))).toThrow();
     }
     expect(() => parseBackup(JSON.stringify({ ...original, formatVersion: 2 }))).toThrow();
-    expect(() => parseBackup(JSON.stringify({
-      ...original, data: { ...original.data, timeBlocks: [{ ...original.data.timeBlocks[0], categoryId: 'unknown' }] },
-    }))).toThrow();
+    expect(() =>
+      parseBackup(
+        JSON.stringify({
+          ...original,
+          data: { ...original.data, timeBlocks: [{ ...original.data.timeBlocks[0], categoryId: 'unknown' }] },
+        }),
+      ),
+    ).toThrow();
     invalid(({ data }) => data.routineChecks.push({ routineId: id, date: '2026-11-30' }));
     invalid(({ data }) => data.timeBlocks.push(data.timeBlocks[0]));
     invalid(({ data }) => data.timeBlocks.push({ ...data.timeBlocks[0], id: crypto.randomUUID() }));
@@ -57,7 +69,9 @@ describe('JSON 백업과 복원', () => {
     const drafts = new DraftSaves();
     const save = vi.fn(async () => {});
     drafts.change('goal', 'week', '원래 초안', save, 'auto');
-    database.todos.hook('creating', () => { throw new Error('쓰기 실패'); });
+    database.todos.hook('creating', () => {
+      throw new Error('쓰기 실패');
+    });
 
     await expect(restoreBackup(database, new QueryClient(), drafts, backup)).rejects.toThrow();
     expect(await exportBackup(database)).toEqual(original);
@@ -91,7 +105,9 @@ describe('JSON 백업과 복원', () => {
 
       await database.timeBlocks.update(id, { title: '복원 이후 수정' });
       await refreshBackupViews(client);
-      expect(client.getQueryData(['blocks'])).toEqual([{ ...backup.data.timeBlocks[0], title: '복원 이후 수정' }]);
+      expect(client.getQueryData(['blocks'])).toEqual([
+        { ...backup.data.timeBlocks[0], title: '복원 이후 수정' },
+      ]);
     } finally {
       unsubscribe();
       client.clear();

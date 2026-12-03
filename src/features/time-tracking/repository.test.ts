@@ -8,13 +8,19 @@ const start = parseSeoulHour('2026-11-30T04:00');
 const input = { title: '개발 공부', categoryId: 'study' as const, start, end: start + HOUR };
 let database: DaydoughDatabase;
 
-beforeEach(() => { database = new DaydoughDatabase(crypto.randomUUID()); });
-afterEach(async () => { await database.delete(); });
+beforeEach(() => {
+  database = new DaydoughDatabase(crypto.randomUUID());
+});
+afterEach(async () => {
+  await database.delete();
+});
 
 test('맞닿는 블록은 저장하고 겹치는 블록은 거부한다', async () => {
   await saveTimeBlock(input, undefined, database);
   await saveTimeBlock({ ...input, start: start + HOUR, end: start + 2 * HOUR }, undefined, database);
-  await expect(saveTimeBlock({ ...input, end: start + 2 * HOUR }, undefined, database)).rejects.toThrow('겹치는');
+  await expect(saveTimeBlock({ ...input, end: start + 2 * HOUR }, undefined, database)).rejects.toThrow(
+    '겹치는',
+  );
   expect(await listTimeBlocks(start, start + DAY, database)).toHaveLength(2);
 });
 

@@ -16,6 +16,8 @@ export function useCalculationTime(weekStart: number, restoreGeneration: number)
     };
   }, []);
 
-  useEffect(() => { setCalculatedAt(Date.now()); }, [weekStart, restoreGeneration]);
+  useEffect(() => {
+    setCalculatedAt(Date.now());
+  }, [weekStart, restoreGeneration]);
   return [calculatedAt, refresh] as const;
 }

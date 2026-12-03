@@ -10,7 +10,10 @@ export function summarizeWeek(blocks: TimeBlock[], weekStart: number, now: numbe
       if (block.categoryId !== category.id) continue;
       for (let day = 0; day < hours.length; day++) {
         const dayStart = weekStart + day * DAY;
-        const overlap = Math.max(0, Math.min(block.end, dayStart + DAY, cutoff) - Math.max(block.start, dayStart));
+        const overlap = Math.max(
+          0,
+          Math.min(block.end, dayStart + DAY, cutoff) - Math.max(block.start, dayStart),
+        );
         hours[day] += overlap / HOUR;
       }
     }

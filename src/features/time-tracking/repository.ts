@@ -2,7 +2,10 @@ import { DaydoughDatabase, db } from '../../lib/db';
 import { intersects, TimeBlockError, validateBlock, type BlockInput } from './rules';
 
 function overlapping(database: DaydoughDatabase, start: number, end: number) {
-  return database.timeBlocks.where('end').above(start).filter((block) => intersects(block, start, end));
+  return database.timeBlocks
+    .where('end')
+    .above(start)
+    .filter((block) => intersects(block, start, end));
 }
 
 export function listTimeBlocks(start: number, end: number, database = db) {

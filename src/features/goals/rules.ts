@@ -8,5 +8,5 @@ export function parseGoalHours(value: string) {
 }
 
 export function attainment(actual: number, goal: number | undefined) {
-  return goal ? Math.round(actual / goal * 100) + '%' : '—';
+  return goal ? Math.round((actual / goal) * 100) + '%' : '—';
 }

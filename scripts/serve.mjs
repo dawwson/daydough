@@ -46,7 +46,9 @@ const server = createServer(async (request, response) => {
     response.end();
     return;
   }
-  createReadStream(file).on('error', () => response.destroy()).pipe(response);
+  createReadStream(file)
+    .on('error', () => response.destroy())
+    .pipe(response);
 });
 
 server.on('error', (error) => {

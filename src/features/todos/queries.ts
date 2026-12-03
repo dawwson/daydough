@@ -16,10 +16,18 @@ export function useTodoChange() {
   return useMutation({
     mutationFn: async (change: Change) => {
       switch (change.action) {
-        case 'add': await addTodo(change.date, change.name); break;
-        case 'rename': await renameTodo(change.id, change.name); break;
-        case 'check': await setTodoCompleted(change.id, change.checked); break;
-        case 'remove': await removeTodo(change.id); break;
+        case 'add':
+          await addTodo(change.date, change.name);
+          break;
+        case 'rename':
+          await renameTodo(change.id, change.name);
+          break;
+        case 'check':
+          await setTodoCompleted(change.id, change.checked);
+          break;
+        case 'remove':
+          await removeTodo(change.id);
+          break;
       }
     },
     onSuccess: () => client.invalidateQueries({ queryKey: key }),

@@ -6,6 +6,7 @@ test('시간 기록을 저장하면 새로고침 후에도 남고 수정·삭제
   const summary = page.getByRole('region', { name: '주간 집계' });
   const totals = summary.getByText('주간 합계', { exact: false });
   const dialog = page.getByRole('dialog');
+  await page.getByLabel('이번 주 목표', { exact: true }).fill('개발 공부 2시간');
   await page.getByRole('button', { name: '11월 30일 09:00 기록 추가' }).click();
   await expect(dialog.getByLabel('시작 시각')).toHaveValue('2026-11-30T09:00');
   await dialog.getByLabel('활동명').fill('개발 공부');

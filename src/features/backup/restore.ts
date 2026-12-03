@@ -20,7 +20,10 @@ export function waitForMutations(client: QueryClient) {
 }
 
 export async function restoreBackup(
-  database: DaydoughDatabase, client: QueryClient, drafts: DraftSaves, backup: Backup,
+  database: DaydoughDatabase,
+  client: QueryClient,
+  drafts: DraftSaves,
+  backup: Backup,
 ) {
   const settlingDrafts = drafts.pause();
   try {

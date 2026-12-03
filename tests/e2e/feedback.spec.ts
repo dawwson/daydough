@@ -27,14 +27,18 @@ test('목표를 저장하고 데일리 초안을 원래 날짜에 남기며 다�
   await expect(page.getByLabel('보고 느낀 것')).toHaveValue('월요일에 적은 내용');
 
   await menu.getByRole('link', { name: '주간 피드백' }).click();
-  await expect(page.getByRole('region', { name: '주간 회고' }).getByText('개발 공부', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: '주간 회고' }).getByText('개발 공부', { exact: true }),
+  ).toBeVisible();
   const sleep = page.getByRole('region', { name: '수면 평가' });
   await expect(sleep.getByLabel('만족도')).toHaveValue('');
   await sleep.getByLabel('만족도').selectOption('상');
   await page.getByLabel('다음 주에 적용할 것', { exact: true }).fill('다음 주에 일찍 시작하기');
   await page.getByRole('button', { name: '다음 주' }).click();
   await menu.getByRole('link', { name: '시간 기록' }).click();
-  await expect(page.getByRole('region', { name: '주간 목표' }).getByText('다음 주에 일찍 시작하기')).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: '주간 목표' }).getByText('다음 주에 일찍 시작하기'),
+  ).toBeVisible();
   const own = page.getByLabel('이번 주에 적용할 것');
   await expect(own).toHaveValue('');
   await own.fill('내가 정한 이번 주 계획');
@@ -56,8 +60,14 @@ test('저장 실패로 이동이 막혀도 초안이 남고 재시도 후 원래
       }
     }
     Reflect.set(window, 'daydoughFailFeedbackWrite', true);
-    IDBObjectStore.prototype.put = function (...args) { fail(this); return put.apply(this, args); };
-    IDBObjectStore.prototype.add = function (...args) { fail(this); return add.apply(this, args); };
+    IDBObjectStore.prototype.put = function (...args) {
+      fail(this);
+      return put.apply(this, args);
+    };
+    IDBObjectStore.prototype.add = function (...args) {
+      fail(this);
+      return add.apply(this, args);
+    };
   });
   await page.getByLabel('보고 느낀 것').fill('보존할 초안');
   await page.getByRole('button', { name: '12.01 화' }).click();

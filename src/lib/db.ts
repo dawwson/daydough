@@ -1,6 +1,12 @@
 import Dexie, { type Table } from 'dexie';
 import type { TimeBlock } from './time-block';
-import type { CategoryEvaluation, DailyFeedback, WeeklyCategoryGoal, WeeklyGoal, WeeklyReflection } from './notes';
+import type {
+  CategoryEvaluation,
+  DailyFeedback,
+  WeeklyCategoryGoal,
+  WeeklyGoal,
+  WeeklyReflection,
+} from './notes';
 import type { CategoryId } from './categories';
 import type { Routine, RoutineCheck, Todo } from './checklist-records';
 

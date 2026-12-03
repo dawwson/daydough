@@ -63,13 +63,34 @@
   border-color: var(--category-mark);
 }
 
-[data-category='spirit'] { --category-fill: #ecdaf7; --category-mark: #9257b8; }
-[data-category='study'] { --category-fill: #d8edb9; --category-mark: #5b8621; }
-[data-category='physical'] { --category-fill: #fae1b7; --category-mark: #b66f15; }
-[data-category='social'] { --category-fill: #cfe9fb; --category-mark: #347fac; }
-[data-category='sleep'] { --category-fill: #dad9f9; --category-mark: #6764ba; }
-[data-category='other'] { --category-fill: #e8eaed; --category-mark: #687586; }
-[data-category='waste'] { --category-fill: #fad6d1; --category-mark: #be6056; }
+[data-category='spirit'] {
+  --category-fill: #ecdaf7;
+  --category-mark: #9257b8;
+}
+[data-category='study'] {
+  --category-fill: #d8edb9;
+  --category-mark: #5b8621;
+}
+[data-category='physical'] {
+  --category-fill: #fae1b7;
+  --category-mark: #b66f15;
+}
+[data-category='social'] {
+  --category-fill: #cfe9fb;
+  --category-mark: #347fac;
+}
+[data-category='sleep'] {
+  --category-fill: #dad9f9;
+  --category-mark: #6764ba;
+}
+[data-category='other'] {
+  --category-fill: #e8eaed;
+  --category-mark: #687586;
+}
+[data-category='waste'] {
+  --category-fill: #fad6d1;
+  --category-mark: #be6056;
+}
 
 .weekly-summary {
   @apply w-full table-fixed border-collapse text-xs tabular-nums;
@@ -105,5 +126,9 @@
   @apply grid min-w-0 content-start gap-1 border-r border-b border-divider px-2 py-1 text-xs;
 }
 
-.weekly-routines { grid-row: 2; }
-.weekly-todos { grid-row: 3; }
+.weekly-routines {
+  grid-row: 2;
+}
+.weekly-todos {
+  grid-row: 3;
+}

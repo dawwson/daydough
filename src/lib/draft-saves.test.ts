@@ -6,7 +6,7 @@ afterEach(() => vi.useRealTimers());
 test('한글 조합 중에는 저장하지 않고 마지막 입력으로부터 500ms 뒤에 저장한다', async () => {
   vi.useFakeTimers();
   const drafts = new DraftSaves();
-  const write = vi.fn(async (_value: string) => {});
+  const write = vi.fn<(_value: string) => Promise<void>>().mockResolvedValue(undefined);
   drafts.change('field', 'date', 'ㅎ', write, 'compose');
   await vi.advanceTimersByTimeAsync(600);
   expect(write).not.toHaveBeenCalled();
@@ -23,8 +23,13 @@ test('이동 전 예약 저장을 실행하고 같은 기록의 쓰기를 순서
   vi.useFakeTimers();
   const drafts = new DraftSaves();
   let release!: () => void;
-  const first = vi.fn(() => new Promise<void>((resolve) => { release = resolve; }));
-  const second = vi.fn(async (_value: string) => {});
+  const first = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+  );
+  const second = vi.fn<(_value: string) => Promise<void>>().mockResolvedValue(undefined);
   drafts.change('one', 'day', '첫 입력', first, 'auto');
   const inFlight = drafts.flush('one');
   drafts.change('two', 'day', '둘째 입력', second, 'auto');
@@ -40,8 +45,10 @@ test('이동 전 예약 저장을 실행하고 같은 기록의 쓰기를 순서
 
 test('저장이 실패하면 초안을 유지하고 같은 값으로 재시도한다', async () => {
   const drafts = new DraftSaves();
-  const write = vi.fn<(_value: string) => Promise<void>>()
-    .mockRejectedValueOnce(new Error('쓰기 실패')).mockResolvedValueOnce(undefined);
+  const write = vi
+    .fn<(_value: string) => Promise<void>>()
+    .mockRejectedValueOnce(new Error('쓰기 실패'))
+    .mockResolvedValueOnce(undefined);
   drafts.change('field', 'day', '보존할 초안', write, 'manual');
   expect(await drafts.flushAll()).toBe(false);
   expect(drafts.get('field')).toMatchObject({ value: '보존할 초안', status: 'error' });

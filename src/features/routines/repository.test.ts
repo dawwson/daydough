@@ -2,7 +2,15 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { DaydoughDatabase } from '../../lib/db';
-import { addRoutine, hideRoutine, listRoutineChecks, listRoutines, renameRoutine, routineVisible, setRoutineChecked } from './repository';
+import {
+  addRoutine,
+  hideRoutine,
+  listRoutineChecks,
+  listRoutines,
+  renameRoutine,
+  routineVisible,
+  setRoutineChecked,
+} from './repository';
 
 let database: DaydoughDatabase;
 let name: string;
@@ -10,15 +18,22 @@ const monday = '2026-11-30';
 const tuesday = '2026-12-01';
 const wednesday = '2026-12-02';
 
-beforeEach(() => { name = crypto.randomUUID(); database = new DaydoughDatabase(name); });
-afterEach(async () => { await database.delete(); });
+beforeEach(() => {
+  name = crypto.randomUUID();
+  database = new DaydoughDatabase(name);
+});
+afterEach(async () => {
+  await database.delete();
+});
 
 test('같은 루틴의 체크를 한 날짜에서 해제해도 다른 날짜의 체크는 유지된다', async () => {
   const routine = await addRoutine('독서', monday, database);
   await setRoutineChecked(routine.id, monday, true, database);
   await setRoutineChecked(routine.id, tuesday, true, database);
   await setRoutineChecked(routine.id, tuesday, false, database);
-  expect(await listRoutineChecks(monday, tuesday, database)).toEqual([{ routineId: routine.id, date: monday }]);
+  expect(await listRoutineChecks(monday, tuesday, database)).toEqual([
+    { routineId: routine.id, date: monday },
+  ]);
 });
 
 test('루틴 이름 변경과 비활성화 이후에도 이전 날짜의 체크가 남는다', async () => {

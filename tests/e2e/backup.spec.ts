@@ -6,17 +6,34 @@ test('기타 기록을 내려받고 잘못된 파일과 취소를 거쳐 정상 
   const backup = {
     formatVersion: 1,
     data: {
-      timeBlocks: [{ id, title: '점심 백업', categoryId: 'other', start: Date.parse('2026-11-30T12:00+09:00'), end: Date.parse('2026-11-30T13:00+09:00') }],
-      weeklyGoals: [], categoryGoals: [], dailyFeedback: [], weeklyReflections: [],
-      categoryEvaluations: [], todos: [], routines: [], routineChecks: [],
+      timeBlocks: [
+        {
+          id,
+          title: '점심 백업',
+          categoryId: 'other',
+          start: Date.parse('2026-11-30T12:00+09:00'),
+          end: Date.parse('2026-11-30T13:00+09:00'),
+        },
+      ],
+      weeklyGoals: [],
+      categoryGoals: [],
+      dailyFeedback: [],
+      weeklyReflections: [],
+      categoryEvaluations: [],
+      todos: [],
+      routines: [],
+      routineChecks: [],
     },
   };
   await page.clock.setFixedTime(new Date('2026-11-30T12:30+09:00'));
   await page.reload();
   const open = () => page.getByRole('button', { name: '데이터 관리' }).click();
-  const upload = (value: unknown) => page.getByLabel('백업 JSON 파일').setInputFiles({
-    name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)),
-  });
+  const upload = (value: unknown) =>
+    page.getByLabel('백업 JSON 파일').setInputFiles({
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(value)),
+    });
   await open();
   await upload(backup);
   await page.getByRole('button', { name: '전체 데이터 복원' }).click();

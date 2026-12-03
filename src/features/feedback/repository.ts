@@ -7,11 +7,19 @@ export const readReflection = (week: string, database = db) => database.weeklyRe
 export const readEvaluations = (week: string, database = db) =>
   database.categoryEvaluations.where('week').equals(week).toArray();
 
-export async function writeDailyFeedback(date: string, patch: Partial<Omit<DailyFeedback, 'date'>>, database = db) {
+export async function writeDailyFeedback(
+  date: string,
+  patch: Partial<Omit<DailyFeedback, 'date'>>,
+  database = db,
+) {
   await database.dailyFeedback.upsert(date, patch);
 }
 
-export async function writeReflection(week: string, patch: Partial<Omit<WeeklyReflection, 'week'>>, database = db) {
+export async function writeReflection(
+  week: string,
+  patch: Partial<Omit<WeeklyReflection, 'week'>>,
+  database = db,
+) {
   await database.weeklyReflections.upsert(week, patch);
 }
 
